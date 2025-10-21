@@ -12,9 +12,19 @@ var __classPrivateFieldGet = (this && this.__classPrivateFieldGet) || function (
     if (typeof state === "function" ? receiver !== state || !f : !state.has(receiver)) throw new TypeError("Cannot read private member from an object whose class did not declare it");
     return kind === "m" ? f : kind === "a" ? f.call(receiver) : f ? f.value : state.get(receiver);
 };
+var __rest = (this && this.__rest) || function (s, e) {
+    var t = {};
+    for (var p in s) if (Object.prototype.hasOwnProperty.call(s, p) && e.indexOf(p) < 0)
+        t[p] = s[p];
+    if (s != null && typeof Object.getOwnPropertySymbols === "function")
+        for (var i = 0, p = Object.getOwnPropertySymbols(s); i < p.length; i++) {
+            if (e.indexOf(p[i]) < 0 && Object.prototype.propertyIsEnumerable.call(s, p[i]))
+                t[p[i]] = s[p[i]];
+        }
+    return t;
+};
 var _a, _Deployr_addExtensions, _Deployr_getExtensions, _Deployr_findExtensions, _Deployr_setLoadOrder, _Deployr_getInfo, _Deployr_killController, _Deployr_download, _Deployr_getExtensionChannels;
 import { ChannelNames } from "./helpers/channel-names.js";
-import { contextBridge, ipcMain, ipcRenderer, } from "electron";
 import { EventManagr } from "./event-managr.js";
 import { Channelr } from "./channelr.js";
 import { BalancedDownloadThrottlr } from "./balanced-download-throttlr.js";
@@ -23,10 +33,10 @@ import { Loadr } from "./loadr.js";
 import { Config } from "./helpers/config.js";
 import { Extension } from "./extension.js";
 import { v4 as uuidv4 } from "uuid";
-import * as electron from "electron";
 export class Deployr {
     static setupMain() {
         return __awaiter(this, void 0, void 0, function* () {
+            const _b = yield import("electron"), { ipcMain } = _b, electron = __rest(_b, ["ipcMain"]);
             ipcMain.handle(ChannelNames.GET_EXTENSION_CHANNELS, __classPrivateFieldGet(this, _a, "m", _Deployr_getExtensionChannels));
             ipcMain.handle(ChannelNames.ADD_EXTENSIONS, __classPrivateFieldGet(this, _a, "m", _Deployr_addExtensions));
             ipcMain.handle(ChannelNames.FIND_EXTENSIONS, __classPrivateFieldGet(this, _a, "m", _Deployr_findExtensions));
@@ -52,6 +62,7 @@ export class Deployr {
     }
     static setupPreload() {
         return __awaiter(this, void 0, void 0, function* () {
+            const { ipcRenderer, contextBridge } = yield import("electron");
             const channels = yield ipcRenderer.invoke(ChannelNames.GET_EXTENSION_CHANNELS);
             const extensions = {};
             for (const { extensionName, channelName, channelID } of channels) {

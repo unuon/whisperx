@@ -1,10 +1,5 @@
 import { ChannelNames } from "./helpers/channel-names.js";
-import {
-    contextBridge,
-    ipcMain,
-    IpcMainInvokeEvent,
-    ipcRenderer,
-} from "electron";
+import type { IpcMainInvokeEvent } from "electron";
 import { EventManagr } from "./event-managr.js";
 import { Channelr } from "./channelr.js";
 import { ChannelType } from "./types/index.js";
@@ -14,7 +9,6 @@ import { Loadr } from "./loadr.js";
 import { Config } from "./helpers/config.js";
 import { Extension } from "./extension.js";
 import { v4 as uuidv4 } from "uuid";
-import * as electron from "electron";
 
 export abstract class Deployr {
     static async #addExtensions(
@@ -146,6 +140,8 @@ export abstract class Deployr {
     }
 
     static async setupMain() {
+        const { ipcMain, ...electron } = await import("electron");
+        
         ipcMain.handle(
             ChannelNames.GET_EXTENSION_CHANNELS,
             this.#getExtensionChannels
@@ -175,6 +171,8 @@ export abstract class Deployr {
     }
 
     static async setupPreload() {
+        const { ipcRenderer, contextBridge } = await import("electron");
+        
         const channels: ChannelType[] = await ipcRenderer.invoke(
             ChannelNames.GET_EXTENSION_CHANNELS
         );
